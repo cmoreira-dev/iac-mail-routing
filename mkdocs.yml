@@ -1,5 +1,5 @@
 site_name: 'iac-mail-routing'
-site_description: 'Reusable Terraform module: Cloudflare Email Routing + Amazon SES transactional mail'
+site_description: 'Reusable Terraform module: Cloudflare Email Routing (inbound mail)'
 
 nav:
   - Home: index.md
