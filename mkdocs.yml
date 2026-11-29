@@ -3,6 +3,7 @@ site_description: 'Reusable Terraform module: Cloudflare Email Routing + Amazon 
 
 nav:
   - Home: index.md
+  - Tech debt: tech-debt.md
 
 plugins:
   - techdocs-core
