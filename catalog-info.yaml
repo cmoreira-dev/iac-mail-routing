@@ -3,9 +3,8 @@ kind: Component
 metadata:
   name: iac-mail-routing
   description: >-
-    Reusable Terraform module: Cloudflare Email Routing (inbound) + Amazon
-    SES (outbound transactional mail) + the Cloudflare DNS records that tie
-    the two together. Not tied to any one product.
+    Reusable Terraform module: Cloudflare Email Routing (inbound mail) and
+    the inbound DNS records it needs. Not tied to any one product.
   annotations:
     backstage.io/techdocs-ref: dir:.
 spec:

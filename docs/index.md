@@ -1,28 +1,23 @@
 # iac-mail-routing
 
-Reusable Terraform module: Cloudflare Email Routing (inbound) + Amazon SES
-(outbound transactional mail) + the Cloudflare DNS records that tie the two
-together. Not tied to any one product — every domain, address and identifier
-is passed in via `inputs` from the Terragrunt unit that consumes it.
+Reusable Terraform module: Cloudflare Email Routing (inbound mail) and the
+inbound DNS records it needs on the zone. Not tied to any one product — every
+domain, address and identifier is passed in via `inputs` from the Terragrunt
+unit that consumes it.
 
-Four independent submodules, each consumed separately via Terragrunt's
-`//<path>` source syntax:
+One submodule, consumed via Terragrunt's `//<path>` source syntax:
 
 | Submodule | Provider | Owns |
 |---|---|---|
 | `module/cloudflare-email-routing` | Cloudflare | MX + Cloudflare's own SPF on the root domain, destination addresses, per-address rules, catch-all |
-| `module/cloudflare-mail-dns` | Cloudflare | DKIM CNAMEs, MAIL FROM subdomain's MX + SPF, DMARC TXT — all for outbound SES mail |
-| `module/aws-ses-domain` | AWS | SES domain identity (Easy DKIM), custom MAIL FROM domain, configuration set, bounce/complaint/delivery events via SNS -> SQS |
-| `module/aws-ses-smtp-user` | AWS | One IAM user + SSM-stored credentials per caller (API vs. human SMTP), each scoped to a single SES action |
 
-`cloudflare-email-routing` and `cloudflare-mail-dns` are deliberately separate
-modules even though both touch the same zone: the first owns the root
-domain's inbound MX/SPF, the second owns the mail subdomain's outbound
-records. Keeping them apart means a Terragrunt unit that only needs inbound
-routing (no SES yet) doesn't have to pass SES outputs it doesn't have.
+Outbound mail is out of scope. The former Amazon SES submodules
+(`aws-ses-domain`, `aws-ses-smtp-user`) and the SES-specific outbound DNS
+submodule (`cloudflare-mail-dns`) were removed once their only consumer moved
+transactional mail to another provider. Pin to an older ref if you still need
+them, but they are no longer maintained.
 
-All four submodules are implemented. `terraform validate` (via `tofu
-validate`) passes on all four modules.
+`tofu validate` passes on the module.
 
 ### `cloudflare-email-routing`
 
@@ -54,8 +49,8 @@ the `address_verification_status` output after apply.
 
 ## Usage
 
-Consumed via Terragrunt from `<live-infra-repo>`, one unit
-per submodule, pointing `source` at the submodule path:
+Consumed via Terragrunt from `<live-infra-repo>`, pointing `source` at the
+submodule path:
 
 ```hcl
 # <live-infra-repo>/cloudflare/email-routing/terragrunt.hcl (example)
@@ -79,18 +74,16 @@ inputs = {
 }
 ```
 
-Product-specific values (domain, addresses, SSM parameter paths) belong in
-that unit's `inputs`, never in this module.
+Product-specific values (domain, addresses) belong in that unit's `inputs`,
+never in this module.
 
 ## Requirements
 
-- `hashicorp/aws` `>= 6.0.0, < 7.0.0`
+- OpenTofu/Terraform `>= 1.10.0`
 - `cloudflare/cloudflare` `~> 5.0` — v5 renamed several resources relative to
-  v4; follow the v5 docs when implementing each submodule.
+  v4; follow the v5 docs when changing the module.
 
 ## Pending
 
-- [x] Implement `aws-ses-domain`, `cloudflare-mail-dns` and
-      `aws-ses-smtp-user` resources.
 - [ ] Once tagging starts, pin consumers' `?ref=` to a released tag instead
       of `main`.
