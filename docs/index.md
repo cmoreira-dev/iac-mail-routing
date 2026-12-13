@@ -63,7 +63,7 @@ include "account" {
 }
 
 terraform {
-  source = "git::https://github.com/cmoreira-dev/iac-mail-routing.git//module/cloudflare-email-routing?ref=main"
+  source = "git::https://github.com/cmoreira-dev/iac-mail-routing.git//module/cloudflare-email-routing?ref=v0.1.0"
 }
 
 inputs = {
@@ -77,6 +77,20 @@ inputs = {
 Product-specific values (domain, addresses) belong in that unit's `inputs`,
 never in this module.
 
+## Releases
+
+Consumers pin a semver tag (`?ref=vX.Y.Z`), never `main`: an unpinned ref
+rolls out on whatever run of the consumer comes next, without a plan of its
+own.
+
+1. Merge the change to `main` through a PR.
+2. Tag the merge commit and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+   Use semver: patch for fixes and docs, minor for new inputs or resources,
+   major for breaking input changes or destroys.
+3. Renovate (terragrunt manager, `github-tags` datasource) opens the bump PR
+   in live-infra. It only detects tag refs, not branches or commit SHAs.
+   Merging that PR runs the apply, so read its plan first.
+
 ## Requirements
 
 - OpenTofu/Terraform `>= 1.10.0`
@@ -85,5 +99,4 @@ never in this module.
 
 ## Pending
 
-- [ ] Once tagging starts, pin consumers' `?ref=` to a released tag instead
-      of `main`.
+- [x] Release tag convention: `vX.Y.Z` (see [Releases](#releases)).
